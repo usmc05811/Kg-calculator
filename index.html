@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Kingdom Guard Points Calculator</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- Nice clean font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #030616;
+      --bg-accent: #10152b;
+      --glass: rgba(10, 14, 32, 0.85);
+      --card-bg: rgba(11, 18, 40, 0.9);
+      --card-bg-soft: rgba(20, 27, 58, 0.9);
+      --accent: #4fd1ff;
+      --accent-soft: rgba(79, 209, 255, 0.12);
+      --accent-strong: #52e3a5;
+      --text-main: #f5f7ff;
+      --text-muted: #9aa4c6;
+      --border-soft: rgba(255, 255, 255, 0.08);
+      --shadow-soft: 0 30px 80px rgba(0, 0, 0, 0.85);
+      --radius-lg: 20px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Montserrat", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at top left, #3442a8 0%, transparent 45%),
+        radial-gradient(circle at bottom right, #1f8fb4 0%, transparent 55%),
+        radial-gradient(circle at center, #131735 0%, #030616 65%);
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 1200px;
+      border-radius: 26px;
+      background: var(--glass);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .app-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 22px;
+      background:
+        linear-gradient(120deg, rgba(82, 227, 165, 0.15), rgba(79, 209, 255, 0.08)),
+        radial-gradient(circle at top, rgba(255, 255, 255, 0.06), transparent 60%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .app-title {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .app-title h1 {
+      font-size: 22px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .app-title span {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .badge {
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.13em;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(79, 209, 255, 0.5);
+      box-shadow: 0 0 14px rgba(79, 209, 255, 0.4);
+    }
+
+    .app-body {
+      display: grid;
+      grid-template-columns: minmax(0, 3fr) minmax(0, 1.3fr);
+      gap: 0;
+    }
+
+    @media (max-width: 900px) {
+      .app-body {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel-left {
+      padding: 18px 20px 20px;
+      border-right: 1px solid rgba(255, 255, 255, 0.08);
+      background: radial-gradient(circle at top left, rgba(79, 209, 255, 0.07), transparent 60%);
+    }
+
+    .panel-right {
+      padding: 18px 20px 20px;
+      background:
+        radial-gradient(circle at top right, rgba(82, 227, 165, 0.14), transparent 55%),
+        linear-gradient(145deg, rgba(4, 8, 22, 0.9), rgba(5, 9, 26, 0.95));
+    }
+
+    /* Groups */
+
+    .group {
+      background: var(--card-bg);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-soft);
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
+
+    .group-header {
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background:
+        linear-gradient(90deg, rgba(79, 209, 255, 0.18), transparent),
+        radial-gradient(circle at left, rgba(255, 255, 255, 0.06), transparent 70%);
+      cursor: pointer;
+    }
+
+    .group-header-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .group-header-title span {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+    }
+
+    .pill {
+      font-size: 11px;
+      color: var(--text-muted);
+      background: rgba(0, 0, 0, 0.4);
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .chevron {
+      font-size: 16px;
+      color: var(--text-muted);
+      transition: transform 0.15s ease;
+    }
+
+    .group.collapsed .chevron {
+      transform: rotate(-90deg);
+    }
+
+    .group-body {
+      padding: 6px 10px 10px;
+      background: linear-gradient(145deg, var(--card-bg-soft), rgba(10, 14, 32, 0.98));
+    }
+
+    .row-header,
+    .row-item {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 2fr) minmax(0, 2fr) minmax(0, 2.4fr);
+      gap: 10px;
+      align-items: center;
+      font-size: 12px;
+    }
+
+    @media (max-width: 700px) {
+      .row-header,
+      .row-item {
+        grid-template-columns: minmax(0, 3.4fr) minmax(0, 2fr) minmax(0, 2fr) minmax(0, 2.6fr);
+      }
+    }
+
+    .row-header {
+      padding: 3px 4px 7px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      font-size: 10px;
+    }
+
+    .row-item {
+      padding: 5px 4px;
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.06);
+    }
+
+    .row-item:last-child {
+      border-bottom: none;
+    }
+
+    .row-item-name {
+      font-size: 13px;
+    }
+
+    .row-item-points {
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+    }
+
+    .row-item-total {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-main);
+      font-size: 13px;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      padding: 6px 8px;
+      font-size: 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(7, 11, 30, 0.95);
+      color: var(--text-main);
+      outline: none;
+      font-variant-numeric: tabular-nums;
+      transition: border-color 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+    }
+
+    input[type="number"]:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(79, 209, 255, 0.5);
+      background: rgba(10, 16, 40, 1);
+    }
+
+    input::-webkit-outer-spin-button,
+    input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    /* Right panel */
+
+    .summary-card {
+      background: var(--card-bg);
+      border-radius: var(--radius-lg);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 16px 16px 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.9);
+    }
+
+    .summary-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.11em;
+    }
+
+    .summary-total {
+      margin-top: 6px;
+      font-size: 30px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent-strong);
+      text-shadow:
+        0 0 14px rgba(82, 227, 165, 0.8),
+        0 0 30px rgba(82, 227, 165, 0.6);
+    }
+
+    .summary-subtext {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .summary-subtext strong {
+      color: var(--accent);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    button {
+      cursor: pointer;
+      border-radius: 999px;
+      padding: 7px 16px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background:
+        radial-gradient(circle at top, rgba(79, 209, 255, 0.75), rgba(26, 41, 74, 1));
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    button.secondary {
+      background: rgba(3, 6, 18, 0.9);
+      border-color: rgba(255, 255, 255, 0.14);
+      color: var(--text-muted);
+    }
+
+    .hint {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 7px;
+      line-height: 1.4;
+    }
+
+    .hint code {
+      background: rgba(0, 0, 0, 0.45);
+      padding: 2px 5px;
+      border-radius: 4px;
+      font-size: 10px;
+    }
+
+    .mini-section-title {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.11em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .stat-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    .stat-line span:last-child {
+      font-variant-numeric: tabular-nums;
+      color: #d0d7ff;
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="app-header">
+    <div class="app-title">
+      <h1>Kingdom Guard Points</h1>
+      <span>Enter what you spend in the event and see your total score live.</span>
+    </div>
+    <div class="badge">Client side only</div>
+  </header>
+
+  <div class="app-body">
+    <main class="panel-left" id="groupsContainer">
+      <!-- Groups injected by JavaScript -->
+    </main>
+
+    <aside class="panel-right">
+      <div class="summary-card">
+        <div class="summary-label">Total points</div>
+        <div class="summary-total" id="totalPoints">0</div>
+        <div class="summary-subtext">
+          This is your total event score from every item you enter.
+          <br />
+          <strong>It updates in real time while you type.</strong>
+        </div>
+
+        <div class="btn-row">
+          <button id="resetBtn">Reset all</button>
+          <button class="secondary" id="copyBtn">Copy total</button>
+        </div>
+        <div class="hint">
+          Tip: Save this file on your phone or PC, open it in a browser,
+          and you have your own offline calculator.
+        </div>
+      </div>
+
+      <div style="margin-top: 8px;">
+        <div class="mini-section-title">Group totals</div>
+        <div class="stat-line">
+          <span>Hero cards and tomes</span>
+          <span id="statHeroes">0</span>
+        </div>
+        <div class="stat-line">
+          <span>Dragon runes</span>
+          <span id="statRunes">0</span>
+        </div>
+        <div class="stat-line">
+          <span>Castle materials</span>
+          <span id="statCastle">0</span>
+        </div>
+        <div class="stat-line">
+          <span>Potions</span>
+          <span id="statPotions">0</span>
+        </div>
+        <div class="stat-line">
+          <span>Forge, packs, shards</span>
+          <span id="statOther">0</span>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script>
+  const groupsDefinition = [
+    {
+      id: "heroes",
+      title: "Hero cards and tomes",
+      note: "Standard hero shards and unit tomes.",
+      statKey: "statHeroes",
+      items: [
+        { id: "nHero", name: "N Hero Card", points: 100 },
+        { id: "rHero", name: "R Hero Card", points: 700 },
+        { id: "srHero", name: "SR Hero Card", points: 3500 },
+        { id: "ssrHero", name: "SSR Hero Card", points: 14000 },
+        { id: "t1Tome", name: "T1 Unit Tome", points: 800 },
+        { id: "t2Tome", name: "T2 Unit Tome", points: 4000 },
+        { id: "t3Tome", name: "T3 Unit Tome", points: 20000 },
+        { id: "t4Tome", name: "T4 Unit Tome", points: 100000 }
+      ]
+    },
+    {
+      id: "runes",
+      title: "Dragon runes and special books",
+      note: "Dragon runes, talent books and crowns.",
+      statKey: "statRunes",
+      items: [
+        { id: "rareRune", name: "Rare Dragon Rune", points: 70 },
+        { id: "excellentRune", name: "Excellent Dragon Rune", points: 700 },
+        { id: "perfectRune", name: "Perfect Dragon Rune", points: 7000 },
+        { id: "epicRune", name: "Epic Dragon Rune", points: 14000 },
+        { id: "masterBook", name: "Master Talent Book", points: 700 },
+        { id: "crownOracle", name: "Crown of the Oracle", points: 7000 }
+      ]
+    },
+    {
+      id: "castle",
+      title: "Castle materials and reagents",
+      note: "Resources used to upgrade your castle.",
+      statKey: "statCastle",
+      items: [
+        { id: "stone", name: "Castle Stone", points: 100 },
+        { id: "wood", name: "Castle Wood", points: 500 },
+        { id: "steel", name: "Castle Steel", points: 2000 },
+        { id: "lightReagent", name: "Light Reagent", points: 70 }
+      ]
+    },
+    {
+      id: "potions",
+      title: "
